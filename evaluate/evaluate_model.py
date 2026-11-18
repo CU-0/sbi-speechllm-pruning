@@ -259,7 +259,7 @@ def run_eval(model, processor, ds, dataset_name, output_file, model_name="qwen2a
             norm = normalize_row(row, dataset_name)
             model_prompt = norm["prompt"] if include_text_prompt else None
             response = inference_fn(model, processor, model_prompt, row["audio"]["array"],
-                                    max_new_tokens=50) # restrict response length for MCQ tasks
+                                    max_new_tokens=200)
 
             predicted = PREDICTION_PARSERS[dataset_name](response)
 
