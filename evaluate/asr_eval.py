@@ -75,11 +75,12 @@ if __name__ == "__main__":
     # to run:
     # python -m evaluate.asr_eval --model qwen2audio --mode eval
     # python -m evaluate.asr_eval --model qwen2audio --mode wer
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, default="qwen2audio",
                         choices=list(MODEL_CONFIGS.keys()))
-    parser.add_argument("--mode", type=str, default="eval", choices=["eval", "wer"])
-    parser.add_argument("--results_file", type=str, required=True)
+    parser.add_argument("--mode", type=str, default="eval", choices=["eval", "wer", "sample"])
+    parser.add_argument("--results_file", type=str, default="results.jsonl")
     args = parser.parse_args()
 
     results_file = args.results_file
@@ -92,3 +93,12 @@ if __name__ == "__main__":
         evaluate_asr(model, processor, asr_path, results_file, ds, args.model)
     elif args.mode == "wer":
         compute_wer(results_file)
+    elif args.mode == "sample":
+        # this code is used to generate "asr_eval_set.txt, a list of clips used in the asr evaluation"
+        ds = pd.read_csv(os.path.join(asr_path, "dev.tsv"), sep="\t")
+        print(len(ds), "samples loaded from", asr_path)
+        ds = ds.sample(n=100, random_state=42).reset_index(drop=True)
+        asr_evaluation_set = os.path.join("/compression_research/evaluate", "asr_eval_set.txt")
+        with open(asr_evaluation_set, "w") as f:
+            for _, row in ds.iterrows():
+                f.write(f"{row['path']}\n")
